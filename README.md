@@ -2,7 +2,7 @@
 
 Frontend Angular du projet **Clinique** réalisé au DS1 (Spring Boot). Il consomme l'API REST du backend avec `HttpClient`.
 
-> **Groupe :** _à compléter (noms des 4 membres)_
+> **Groupe :** Mohamed Boukhris, Bayrem Jridi, Moudather Ben Kmicha, Rayen Mezghich
 > **Classe :** _à compléter_
 > **Enseignant validateur :** ajouté comme collaborateur du dépôt (awadi.hatem@gmail.com)
 
