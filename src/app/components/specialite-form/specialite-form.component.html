@@ -1,0 +1,46 @@
+<!-- Fenêtre modale Bootstrap, même principe que l'exemple du prof (user-form) -->
+<div class="modal fade show d-block" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ specialiteId ? 'Modifier la spécialité' : 'Nouvelle spécialité' }}</h5>
+        <button type="button" class="btn-close" (click)="annule.emit()"></button>
+      </div>
+      <div class="modal-body">
+        <app-message [texte]="erreur" [type]="'erreur'" (fermer)="erreur = ''"></app-message>
+
+        <button *ngIf="introuvable" type="button" class="btn btn-secondary" (click)="annule.emit()">Fermer</button>
+
+        <form *ngIf="!introuvable" [formGroup]="specialiteForm" (ngSubmit)="saveSpecialite()">
+          <div class="mb-3">
+            <label for="nom" class="form-label">Nom *</label>
+            <input id="nom" class="form-control" formControlName="nom" placeholder="Cardiologie"
+                   [ngClass]="{ 'is-invalid': champInvalide('nom') }">
+            <div class="erreur-champ" *ngIf="champInvalide('nom') && specialiteForm.get('nom')?.hasError('required')">
+              Le nom est obligatoire.
+            </div>
+            <div class="erreur-champ" *ngIf="specialiteForm.get('nom')?.hasError('maxlength')">
+              Le nom ne doit pas dépasser 100 caractères.
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="description" class="form-label">Description</label>
+            <textarea id="description" class="form-control" formControlName="description" rows="2"
+                      [ngClass]="{ 'is-invalid': champInvalide('description') }"></textarea>
+            <div class="erreur-champ" *ngIf="specialiteForm.get('description')?.hasError('maxlength')">
+              La description ne doit pas dépasser 255 caractères.
+            </div>
+          </div>
+
+          <div>
+            <!-- Property binding : le bouton est désactivé tant que le formulaire est invalide -->
+            <button type="submit" class="btn btn-success" [disabled]="specialiteForm.invalid || enCours">Enregistrer</button>
+            <button type="button" class="btn btn-secondary ms-2" (click)="annule.emit()">Annuler</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show"></div>

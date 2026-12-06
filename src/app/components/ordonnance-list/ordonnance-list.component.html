@@ -1,0 +1,39 @@
+<h2>Ordonnances</h2>
+
+<app-message [texte]="message" [type]="typeMessage" (fermer)="message = ''"></app-message>
+
+<button class="btn btn-primary mb-3" (click)="createOrdonnance()">+ Nouvelle ordonnance</button>
+
+<table class="table table-striped bg-white">
+  <thead>
+    <tr>
+      <th>Émise le</th>
+      <th>Patient</th>
+      <th>Médecin</th>
+      <th>Médicaments</th>
+      <th>Instructions</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let o of ordonnances">
+      <td>{{ o.dateEmission | date:'dd/MM/yyyy' }}</td>
+      <td>{{ o.rendezVous.patient | nomComplet }}</td>
+      <td>Dr {{ o.rendezVous.medecin | nomComplet }}</td>
+      <td>
+        <span class="badge bg-info text-dark me-1" *ngFor="let m of o.medicaments">{{ m.nom }}</span>
+      </td>
+      <td>{{ o.instructions }}</td>
+      <td>
+        <button class="btn btn-sm btn-warning me-2" (click)="editOrdonnance(o.id!)">Modifier</button>
+        <button class="btn btn-sm btn-danger" (click)="deleteOrdonnance(o.id!)">Supprimer</button>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<p *ngIf="ordonnances.length === 0">Aucune ordonnance.</p>
+
+<!-- Formulaire dans une fenêtre modale : [id] = @Input, (enregistre) et (annule) = @Output -->
+<app-ordonnance-form *ngIf="showModal" [id]="selectedId"
+  (enregistre)="onEnregistre()" (annule)="fermer()"></app-ordonnance-form>

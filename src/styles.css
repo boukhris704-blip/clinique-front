@@ -1,0 +1,4 @@
+/* Styles globaux (Bootstrap est ajouté dans angular.json, comme au chapitre 5, slide 11) */
+body { background-color: #f5f7fa; }
+.erreur-champ { color: #dc3545; font-size: 0.85rem; }
+.ligne-annulee { text-decoration: line-through; color: #888; }

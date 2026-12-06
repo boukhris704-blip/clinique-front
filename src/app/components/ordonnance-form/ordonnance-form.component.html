@@ -1,0 +1,64 @@
+<!-- Fenêtre modale Bootstrap, même principe que l'exemple du prof (user-form) -->
+<div class="modal fade show d-block" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ ordonnanceId ? 'Modifier l’ordonnance' : 'Nouvelle ordonnance' }}</h5>
+        <button type="button" class="btn-close" (click)="annule.emit()"></button>
+      </div>
+      <div class="modal-body">
+        <app-message [texte]="erreur" [type]="'erreur'" (fermer)="erreur = ''"></app-message>
+
+        <button *ngIf="introuvable" type="button" class="btn btn-secondary" (click)="annule.emit()">Fermer</button>
+
+        <form *ngIf="!introuvable" [formGroup]="ordonnanceForm" (ngSubmit)="saveOrdonnance()">
+
+          <!-- En création : on choisit un rendez-vous TERMINE -->
+          <div class="mb-3" *ngIf="!ordonnanceId">
+            <label for="rendezVous" class="form-label">Rendez-vous (terminé) *</label>
+            <select id="rendezVous" class="form-select" formControlName="rendezVous" [ngClass]="{ 'is-invalid': champInvalide('rendezVous') }">
+              <option [ngValue]="null">-- Choisir un rendez-vous --</option>
+              <option *ngFor="let r of rendezVousTermines" [ngValue]="r">
+                {{ r.dateHeure | date:'dd/MM/yyyy HH:mm' }} - {{ r.patient | nomComplet }} avec Dr {{ r.medecin | nomComplet }}
+              </option>
+            </select>
+            <div class="erreur-champ" *ngIf="champInvalide('rendezVous')">Le rendez-vous est obligatoire.</div>
+            <div class="text-muted small" *ngIf="rendezVousTermines.length === 0">
+              Aucun rendez-vous terminé : terminez d'abord un rendez-vous dans la page Rendez-vous.
+            </div>
+          </div>
+
+          <!-- En modification : le rendez-vous ne change pas (le backend ne le modifie pas) -->
+          <p *ngIf="ordonnanceId && ordonnanceChargee">
+            <strong>Rendez-vous :</strong>
+            {{ ordonnanceChargee.rendezVous.dateHeure | date:'dd/MM/yyyy HH:mm' }} -
+            {{ ordonnanceChargee.rendezVous.patient | nomComplet }}
+          </p>
+
+          <div class="mb-3">
+            <label for="medicaments" class="form-label">Médicaments * <small class="text-muted">(Ctrl + clic pour en choisir plusieurs)</small></label>
+            <select id="medicaments" class="form-select" multiple size="5" formControlName="medicaments"
+                    [ngClass]="{ 'is-invalid': champInvalide('medicaments') }">
+              <option *ngFor="let m of medicaments" [ngValue]="m">{{ m.nom }} - {{ m.dosage }}</option>
+            </select>
+            <div class="erreur-champ" *ngIf="champInvalide('medicaments')">Choisissez au moins un médicament.</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="instructions" class="form-label">Instructions *</label>
+            <textarea id="instructions" class="form-control" rows="3" formControlName="instructions"
+                      [ngClass]="{ 'is-invalid': champInvalide('instructions') }"></textarea>
+            <div class="erreur-champ" *ngIf="champInvalide('instructions') && ordonnanceForm.get('instructions')?.hasError('required')">Les instructions sont obligatoires.</div>
+            <div class="erreur-champ" *ngIf="ordonnanceForm.get('instructions')?.hasError('maxlength')">500 caractères maximum.</div>
+          </div>
+
+          <div>
+            <button type="submit" class="btn btn-success" [disabled]="ordonnanceForm.invalid || enCours">Enregistrer</button>
+            <button type="button" class="btn btn-secondary ms-2" (click)="annule.emit()">Annuler</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show"></div>

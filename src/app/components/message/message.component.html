@@ -1,0 +1,6 @@
+<!-- *ngIf : le bloc n'existe que s'il y a un texte. [ngClass] : couleur verte ou rouge selon le type -->
+<div *ngIf="texte" class="alert d-flex justify-content-between align-items-center"
+     [ngClass]="{ 'alert-success': type === 'succes', 'alert-danger': type === 'erreur' }">
+  <span>{{ texte }}</span>
+  <button type="button" class="btn-close" (click)="onFermer()"></button>
+</div>

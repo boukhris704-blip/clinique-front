@@ -1,0 +1,21 @@
+<h2>Patients ({{ patientsFiltres.length }})</h2>
+
+<app-message [texte]="message" [type]="typeMessage" (fermer)="message = ''"></app-message>
+
+<div class="d-flex gap-2 mb-3">
+  <button class="btn btn-primary" (click)="createPatient()">+ Nouveau patient</button>
+  <input class="form-control w-25" [(ngModel)]="recherche" placeholder="Rechercher par nom ou prénom">
+</div>
+
+<div class="row">
+  <div class="col-md-6" *ngFor="let p of patientsFiltres">
+    <!-- [patient] = @Input de l'enfant ; (supprimer) = @Output de l'enfant -->
+    <app-patient-card [patient]="p" (supprimer)="onSupprimer($event)" (modifier)="editPatient($event)"></app-patient-card>
+  </div>
+</div>
+
+<p *ngIf="patientsFiltres.length === 0">Aucun patient trouvé.</p>
+
+<!-- Formulaire dans une fenêtre modale : [id] = @Input, (enregistre) et (annule) = @Output -->
+<app-patient-form *ngIf="showModal" [id]="selectedId"
+  (enregistre)="onEnregistre()" (annule)="fermer()"></app-patient-form>

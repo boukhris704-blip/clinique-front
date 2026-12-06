@@ -1,0 +1,44 @@
+<h2>Médecins</h2>
+
+<app-message [texte]="message" [type]="typeMessage" (fermer)="message = ''"></app-message>
+
+<div class="d-flex gap-2 mb-3 align-items-center">
+  <button class="btn btn-primary" (click)="createMedecin()">+ Nouveau médecin</button>
+
+  <!-- Filtre par spécialité : two-way binding + event binding -->
+  <select class="form-select w-25" [(ngModel)]="specialiteChoisie">
+    <option value="">Toutes les spécialités</option>
+    <option *ngFor="let s of specialites" [value]="s.nom">{{ s.nom }}</option>
+  </select>
+  <button class="btn btn-outline-primary" (click)="filtrer()">Filtrer</button>
+</div>
+
+<table class="table table-striped bg-white">
+  <thead>
+    <tr>
+      <th>Médecin</th>
+      <th>Email</th>
+      <th>Téléphone</th>
+      <th>Spécialité</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let m of medecins">
+      <td>Dr {{ m | nomComplet }}</td>
+      <td>{{ m.email | lowercase }}</td>
+      <td>{{ m.telephone }}</td>
+      <td><span class="badge bg-secondary">{{ m.specialite.nom }}</span></td>
+      <td>
+        <button class="btn btn-sm btn-warning me-2" (click)="editMedecin(m.id!)">Modifier</button>
+        <button class="btn btn-sm btn-danger" (click)="deleteMedecin(m.id!)">Supprimer</button>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<p *ngIf="medecins.length === 0">Aucun médecin.</p>
+
+<!-- Formulaire dans une fenêtre modale : [id] = @Input, (enregistre) et (annule) = @Output -->
+<app-medecin-form *ngIf="showModal" [id]="selectedId"
+  (enregistre)="onEnregistre()" (annule)="fermer()"></app-medecin-form>

@@ -1,0 +1,36 @@
+<h2>Médicaments</h2>
+
+<app-message [texte]="message" [type]="typeMessage" (fermer)="message = ''"></app-message>
+
+<div class="d-flex gap-2 mb-3">
+  <button class="btn btn-primary" (click)="createMedicament()">+ Nouveau médicament</button>
+  <input class="form-control w-25" [(ngModel)]="recherche" placeholder="Rechercher un médicament">
+</div>
+
+<table class="table table-striped bg-white">
+  <thead>
+    <tr>
+      <th>Nom</th>
+      <th>Dosage</th>
+      <th>Description</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let m of medicamentsFiltres">
+      <td>{{ m.nom | uppercase }}</td>
+      <td>{{ m.dosage }}</td>
+      <td>{{ m.description }}</td>
+      <td>
+        <button class="btn btn-sm btn-warning me-2" (click)="editMedicament(m.id!)">Modifier</button>
+        <button class="btn btn-sm btn-danger" (click)="deleteMedicament(m.id!)">Supprimer</button>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<p *ngIf="medicamentsFiltres.length === 0">Aucun médicament trouvé.</p>
+
+<!-- Formulaire dans une fenêtre modale : [id] = @Input, (enregistre) et (annule) = @Output -->
+<app-medicament-form *ngIf="showModal" [id]="selectedId"
+  (enregistre)="onEnregistre()" (annule)="fermer()"></app-medicament-form>

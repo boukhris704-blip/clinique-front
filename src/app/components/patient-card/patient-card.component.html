@@ -1,0 +1,16 @@
+<!-- [ngStyle] : bordure orange pour un enfant, bleue pour un adulte -->
+<div class="card mb-3" [ngStyle]="{ 'border-left': estMineur() ? '6px solid orange' : '6px solid #0d6efd' }">
+  <div class="card-body">
+    <h5 class="card-title">
+      {{ patient | nomComplet }}
+      <span *ngIf="estMineur()" class="badge bg-warning text-dark ms-2">Enfant</span>
+    </h5>
+    <p class="card-text mb-1">Email : {{ patient.email | lowercase }}</p>
+    <p class="card-text mb-1">Téléphone : {{ patient.telephone ? patient.telephone : 'non renseigné' }}</p>
+    <p class="card-text">Né(e) le {{ patient.dateNaissance | date:'dd/MM/yyyy' }} ({{ patient.age }} ans)</p>
+
+    <a class="btn btn-sm btn-info me-2" [routerLink]="['/patients', patient.id]">Détails</a>
+    <button class="btn btn-sm btn-warning me-2" (click)="onModifier()">Modifier</button>
+    <button class="btn btn-sm btn-danger" (click)="onSupprimer()">Supprimer</button>
+  </div>
+</div>

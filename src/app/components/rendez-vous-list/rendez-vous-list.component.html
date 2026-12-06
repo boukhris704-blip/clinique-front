@@ -1,0 +1,62 @@
+<h2>Rendez-vous</h2>
+
+<app-message [texte]="message" [type]="typeMessage" (fermer)="message = ''"></app-message>
+
+<button class="btn btn-primary mb-3" (click)="createRendezVous()">+ Prendre un rendez-vous</button>
+
+<!-- Agenda d'un médecin pour un jour (two-way binding sur le select et la date) -->
+<div class="card card-body bg-white mb-3">
+  <div class="d-flex gap-2 align-items-center">
+    <strong>Agenda :</strong>
+    <select class="form-select w-25" [(ngModel)]="medecinAgenda">
+      <option [ngValue]="0">-- Médecin --</option>
+      <option *ngFor="let m of medecins" [ngValue]="m.id">Dr {{ m | nomComplet }}</option>
+    </select>
+    <input type="date" class="form-control w-25" [(ngModel)]="dateAgenda">
+    <button class="btn btn-outline-primary" (click)="voirAgenda()" [disabled]="medecinAgenda === 0 || dateAgenda === ''">Voir l'agenda</button>
+    <button class="btn btn-outline-secondary" (click)="charger()">Tous les rendez-vous</button>
+  </div>
+</div>
+
+<p *ngIf="modeAgenda">Agenda du {{ dateAgenda | date:'dd/MM/yyyy' }} : {{ rendezVous.length }} rendez-vous</p>
+
+<table class="table bg-white">
+  <thead>
+    <tr>
+      <th>Date et heure</th>
+      <th>Patient</th>
+      <th>Médecin</th>
+      <th>Motif</th>
+      <th>Statut</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let r of rendezVous" [ngClass]="{ 'ligne-annulee': r.statut === 'ANNULE' }">
+      <td>{{ r.dateHeure | date:'dd/MM/yyyy HH:mm' }}</td>
+      <td>{{ r.patient | nomComplet }}</td>
+      <td>Dr {{ r.medecin | nomComplet }}</td>
+      <td>{{ r.motif }}</td>
+      <td>
+        <!-- ngClass : couleur du badge selon le statut -->
+        <span class="badge"
+              [ngClass]="{ 'bg-primary': r.statut === 'PLANIFIE', 'bg-success': r.statut === 'TERMINE', 'bg-secondary': r.statut === 'ANNULE' }">
+          {{ r.statut | statutRdv }}
+        </span>
+      </td>
+      <td>
+        <!-- *ngIf : seules les actions autorisées par le backend sont proposées -->
+        <button *ngIf="r.statut === 'PLANIFIE'" class="btn btn-sm btn-success me-1" (click)="terminer(r.id!)">Terminer</button>
+        <button *ngIf="r.statut === 'PLANIFIE'" class="btn btn-sm btn-warning me-1" (click)="editRendezVous(r.id!)">Modifier</button>
+        <button *ngIf="r.statut === 'PLANIFIE'" class="btn btn-sm btn-outline-danger me-1" (click)="annuler(r.id!)">Annuler</button>
+        <button class="btn btn-sm btn-danger" (click)="deleteRendezVous(r.id!)">Supprimer</button>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<p *ngIf="rendezVous.length === 0">Aucun rendez-vous.</p>
+
+<!-- Formulaire dans une fenêtre modale : [id] = @Input, (enregistre) et (annule) = @Output -->
+<app-rendez-vous-form *ngIf="showModal" [id]="selectedId"
+  (enregistre)="onEnregistre()" (annule)="fermer()"></app-rendez-vous-form>

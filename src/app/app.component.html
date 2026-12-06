@@ -1,0 +1,18 @@
+<!-- Barre de navigation (chapitre 5, slide 22) : routerLink + router-outlet -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+  <div class="container">
+    <a class="navbar-brand" routerLink="/rendezvous">{{ title }}</a>
+    <ul class="navbar-nav">
+      <li class="nav-item"><a class="nav-link" routerLink="/rendezvous">Rendez-vous</a></li>
+      <li class="nav-item"><a class="nav-link" routerLink="/patients">Patients</a></li>
+      <li class="nav-item"><a class="nav-link" routerLink="/medecins">Médecins</a></li>
+      <li class="nav-item"><a class="nav-link" routerLink="/specialites">Spécialités</a></li>
+      <li class="nav-item"><a class="nav-link" routerLink="/medicaments">Médicaments</a></li>
+      <li class="nav-item"><a class="nav-link" routerLink="/ordonnances">Ordonnances</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="container">
+  <router-outlet></router-outlet>
+</div>

@@ -1,0 +1,42 @@
+<app-message [texte]="erreur" [type]="'erreur'" (fermer)="erreur = ''"></app-message>
+
+<div *ngIf="patient">
+  <h2>{{ patient | nomComplet }}</h2>
+
+  <div class="card card-body bg-white mb-4">
+    <p class="mb-1"><strong>Email :</strong> {{ patient.email | lowercase }}</p>
+    <p class="mb-1"><strong>Téléphone :</strong> {{ patient.telephone ? patient.telephone : 'non renseigné' }}</p>
+    <p class="mb-1"><strong>Date de naissance :</strong> {{ patient.dateNaissance | date:'dd/MM/yyyy' }}</p>
+    <p class="mb-0"><strong>Âge :</strong> {{ patient.age }} ans</p>
+  </div>
+
+  <h4>Historique des rendez-vous</h4>
+  <table class="table table-sm bg-white" *ngIf="historique.length > 0">
+    <thead>
+      <tr><th>Date</th><th>Médecin</th><th>Motif</th><th>Statut</th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let r of historique" [ngClass]="{ 'ligne-annulee': r.statut === 'ANNULE' }">
+        <td>{{ r.dateHeure | date:'dd/MM/yyyy HH:mm' }}</td>
+        <td>Dr {{ r.medecin | nomComplet }}</td>
+        <td>{{ r.motif }}</td>
+        <td>{{ r.statut | statutRdv }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p *ngIf="historique.length === 0">Aucun rendez-vous.</p>
+
+  <h4>Médicaments déjà prescrits</h4>
+  <ul class="list-group mb-4" *ngIf="medicaments.length > 0">
+    <li class="list-group-item" *ngFor="let m of medicaments">{{ m.nom }} <small class="text-muted">({{ m.dosage }})</small></li>
+  </ul>
+  <p *ngIf="medicaments.length === 0">Aucun médicament prescrit.</p>
+
+  <button class="btn btn-warning me-2" (click)="showModal = true">Modifier</button>
+</div>
+
+<a class="btn btn-secondary" routerLink="/patients">Retour à la liste</a>
+
+<!-- Même formulaire en fenêtre modale : [id] = @Input, (enregistre) et (annule) = @Output -->
+<app-patient-form *ngIf="showModal && patient" [id]="patient.id!"
+  (enregistre)="onEnregistre()" (annule)="showModal = false"></app-patient-form>

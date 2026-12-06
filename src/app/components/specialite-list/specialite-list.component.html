@@ -1,0 +1,38 @@
+<h2>Spécialités</h2>
+
+<!-- Composant enfant : [texte] et [type] = @Input, (fermer) = @Output -->
+<app-message [texte]="message" [type]="typeMessage" (fermer)="message = ''"></app-message>
+
+<div class="d-flex gap-2 mb-3">
+  <button class="btn btn-primary" (click)="createSpecialite()">+ Nouvelle spécialité</button>
+  <!-- Two-way binding -->
+  <input class="form-control w-25" [(ngModel)]="recherche" placeholder="Rechercher par nom">
+</div>
+
+<p *ngIf="chargement">Chargement...</p>
+
+<table class="table table-striped bg-white" *ngIf="!chargement">
+  <thead>
+    <tr>
+      <th>Nom</th>
+      <th>Description</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let s of specialitesFiltrees">
+      <td>{{ s.nom | uppercase }}</td>
+      <td>{{ s.description }}</td>
+      <td>
+        <button class="btn btn-sm btn-warning me-2" (click)="editSpecialite(s.id!)">Modifier</button>
+        <button class="btn btn-sm btn-danger" (click)="deleteSpecialite(s.id!)">Supprimer</button>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<p *ngIf="!chargement && specialitesFiltrees.length === 0">Aucune spécialité trouvée.</p>
+
+<!-- Formulaire dans une fenêtre modale : [id] = @Input, (enregistre) et (annule) = @Output -->
+<app-specialite-form *ngIf="showModal" [id]="selectedId"
+  (enregistre)="onEnregistre()" (annule)="fermer()"></app-specialite-form>

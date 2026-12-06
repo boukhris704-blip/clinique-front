@@ -1,0 +1,61 @@
+<!-- Fenêtre modale Bootstrap, même principe que l'exemple du prof (user-form) -->
+<div class="modal fade show d-block" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ medecinId ? 'Modifier le médecin' : 'Nouveau médecin' }}</h5>
+        <button type="button" class="btn-close" (click)="annule.emit()"></button>
+      </div>
+      <div class="modal-body">
+        <app-message [texte]="erreur" [type]="'erreur'" (fermer)="erreur = ''"></app-message>
+
+        <button *ngIf="introuvable" type="button" class="btn btn-secondary" (click)="annule.emit()">Fermer</button>
+
+        <form *ngIf="!introuvable" [formGroup]="medecinForm" (ngSubmit)="saveMedecin()">
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="nom" class="form-label">Nom *</label>
+              <input id="nom" class="form-control" formControlName="nom" [ngClass]="{ 'is-invalid': champInvalide('nom') }">
+              <div class="erreur-champ" *ngIf="champInvalide('nom')">Le nom est obligatoire.</div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="prenom" class="form-label">Prénom *</label>
+              <input id="prenom" class="form-control" formControlName="prenom" [ngClass]="{ 'is-invalid': champInvalide('prenom') }">
+              <div class="erreur-champ" *ngIf="champInvalide('prenom')">Le prénom est obligatoire.</div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="email" class="form-label">Email *</label>
+            <input id="email" type="email" class="form-control" formControlName="email" [ngClass]="{ 'is-invalid': champInvalide('email') }">
+            <div class="erreur-champ" *ngIf="champInvalide('email') && medecinForm.get('email')?.hasError('required')">L'email est obligatoire.</div>
+            <div class="erreur-champ" *ngIf="champInvalide('email') && medecinForm.get('email')?.hasError('email')">Format d'email invalide.</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="telephone" class="form-label">Téléphone</label>
+            <input id="telephone" class="form-control" formControlName="telephone" placeholder="20123456"
+                   [ngClass]="{ 'is-invalid': champInvalide('telephone') }">
+            <div class="erreur-champ" *ngIf="champInvalide('telephone')">Le téléphone doit contenir 8 à 15 chiffres.</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="specialite" class="form-label">Spécialité *</label>
+            <!-- [ngValue] lie l'objet Specialite complet (chapitre 5, slide 19) -->
+            <select id="specialite" class="form-select" formControlName="specialite" [ngClass]="{ 'is-invalid': champInvalide('specialite') }">
+              <option [ngValue]="null">-- Choisir --</option>
+              <option *ngFor="let s of specialites" [ngValue]="s">{{ s.nom }}</option>
+            </select>
+            <div class="erreur-champ" *ngIf="champInvalide('specialite')">La spécialité est obligatoire.</div>
+          </div>
+
+          <div>
+            <button type="submit" class="btn btn-success" [disabled]="medecinForm.invalid || enCours">Enregistrer</button>
+            <button type="button" class="btn btn-secondary ms-2" (click)="annule.emit()">Annuler</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show"></div>
